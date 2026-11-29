@@ -13,10 +13,20 @@ on:
       - "backend/**"
       - ".github/workflows/rails-api.yml"
       - "render.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rails-api-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
+    name: Rails API test suite
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:16
@@ -40,13 +50,15 @@ jobs:
       SECRET_KEY_BASE: test-secret-key-base-for-ci-only
       CORS_ORIGINS: http://localhost:8080
     steps:
-      - uses: actions/checkout@v4
-      - uses: ruby/setup-ruby@v1
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Ruby and install dependencies
+        uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3.13"
+          ruby-version-file: ".ruby-version"
           bundler-cache: true
           working-directory: backend
       - name: Prepare database
         run: bundle exec rails db:prepare
-      - name: Run test suite
+      - name: Run Rails tests
         run: bundle exec rails test
