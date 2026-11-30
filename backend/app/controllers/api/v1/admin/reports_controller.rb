@@ -13,7 +13,7 @@ module Api
             { currency: currency, total_cents: total }
           end
 
-          finance_bookings = bookings.where.not(status: "cancelled")
+          finance_bookings = bookings.where.not(status: %w[cancelled rejected])
           booking_value = finance_bookings.group(:currency).sum(:total_cents)
           transfer_enquiries = apply_date_filter(TransportEnquiry.all, :created_at, range)
           active_booking_assignments = OperatorAssignment.joins(:booking)
