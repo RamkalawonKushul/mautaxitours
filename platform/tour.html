@@ -225,7 +225,8 @@ function updateLivePrice(forceBestFit=false){
  const selected=(forceBestFit?suitable[0]:suitable.find(v=>v.type===oldType))||suitable[0]||null;
  const money=(cents,currency)=>euro(Number(cents||0)/100,currency||'EUR');
  vehicleSelect.innerHTML=options.map(v=>'<option value="'+v.type+'" '+(selected?.type===v.type?'selected':'')+' '+(people>v.capacity?'disabled':'')+'>'+v.label+' · up to '+v.capacity+' · '+money(v.price_cents,v.currency)+'</option>').join('');
- if(!options.length)vehicleSelect.innerHTML='<option value="">No vehicle prices available — request a quote</option>';
+ vehicleSelect.disabled=!options.length;
+ if(!options.length)vehicleSelect.innerHTML='<option value="">No active vehicle prices configured — request a quote</option>';
  const vehicle=selected,transport=vehicle?vehicle.price_cents/100:0;
  const adultPrice=parsePrice(t.adult),childPrice=parsePrice(t.child),hasActivity=!!(t.adult||t.child);
  const activity=hasActivity?(adultPrice*adults+childPrice*children):0,total=transport+activity;
@@ -344,7 +345,15 @@ if(t&&window.MAUTAXI_API_URL){
   .catch(error=>{
    console.error('MauTaxi could not refresh this tour from the live API:',error);
    const select=document.getElementById('tourVehicle');
-   if(select&&!select.options.length)select.innerHTML='<option value="">Vehicle prices temporarily unavailable — please refresh</option>';
+   const hasCachedPrices=Array.isArray(t.vehiclePrices)&&t.vehiclePrices.length>0;
+   if(select&&!hasCachedPrices){
+    select.innerHTML='<option value="">Pricing service unavailable — refresh or request a quote</option>';
+    select.disabled=true;
+   }
+   const note=document.getElementById('liveTotalNote');
+   if(note)note.textContent=hasCachedPrices?'Live pricing could not be refreshed; displayed prices need confirmation.':'Could not connect to live pricing. Please refresh or request a quote.';
+   const helper=document.getElementById('livePriceHelper');
+   if(helper)helper.textContent='We could not retrieve live vehicle prices. No transport amount is being treated as confirmed; please refresh or contact MauTaxi for a quote.';
   });
 }
 
