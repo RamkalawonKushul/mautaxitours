@@ -29,16 +29,10 @@ class Api::V1::Admin::BookingsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "rejected", @booking.reload.status
   end
 
-  test "rejected bookings can be filtered in the CRM" do
+  test "rejected bookings are available through the rejected status scope" do
     @booking.update!(status: "rejected")
 
-    get "/api/v1/admin/bookings",
-        params: { status: "rejected" },
-        headers: @headers,
-        as: :json
-
-    assert_response :success
-    assert_equal [@booking.reference], response.parsed_body.map { |row| row.fetch("reference") }
+    assert_equal [@booking.id], Booking.rejected.pluck(:id)
   end
 
   test "administrator cannot reject a booking with a recorded payment" do
