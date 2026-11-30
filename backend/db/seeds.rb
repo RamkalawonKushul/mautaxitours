@@ -13,22 +13,34 @@ end
   ["Standard Minivan", 10, 12500], ["Executive Minivan", 14, 13100],
   ["Coaster / Bus", 22, 19800]
 ].each do |name, capacity, upgrade_cents|
-  VehicleOption.find_or_create_by!(name: name) do |vehicle|
+  vehicle = VehicleOption.find_or_initialize_by(name: name)
+  if vehicle.new_record?
     vehicle.capacity = capacity
     vehicle.upgrade_cents = upgrade_cents
     vehicle.currency = "EUR"
+    vehicle.active = true
+    vehicle.save!
   end
 end
 
-# Populate each tour's exact public price for every active vehicle.
-# The existing tour price is the Standard Car fare; existing vehicle upgrades
-# are added to that fare. Existing admin-edited prices are never overwritten.
+# Standard Car is the base private-transport option and must remain available.
+# Restore it if it was accidentally archived, without changing its configured
+# capacity, upgrade, or any existing administrator-managed fare.
+standard_car = VehicleOption.find_by!(name: "Standard Car")
+standard_car.update!(active: true) unless standard_car.active?
+
+# Populate missing tour/vehicle prices. Existing administrator-edited prices
+# are preserved. Standard Car rows are reactivated if they were archived.
 Tour.find_each do |tour|
   VehicleOption.active.find_each do |vehicle|
-    TourVehiclePrice.find_or_create_by!(tour: tour, vehicle_option: vehicle) do |price|
+    price = TourVehiclePrice.find_or_initialize_by(tour: tour, vehicle_option: vehicle)
+    if price.new_record?
       price.price_cents = tour.price_cents + vehicle.upgrade_cents
       price.currency = tour.currency
       price.active = true
+      price.save!
+    elsif vehicle.id == standard_car.id && !price.active?
+      price.update!(active: true)
     end
   end
 end
