@@ -99,14 +99,41 @@ class Api::V1::BookingsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 5_000, response.parsed_body.fetch("total_cents")
   end
 
-  test "marks an unpriced baby ticket as requiring a separate quote" do
+  test "treats a blank baby activity ticket price as free" do
+    @payload[:items][0][:babies] = 1
+
+    post api_v1_bookings_url, params: @payload, as: :json
+
+    assert_response :created
+    item = response.parsed_body.fetch("items").first
+    assert_equal "FREE", item.fetch("baby_activity_ticket")
+    assert_equal false, item.fetch("quoted_separately")
+    assert_equal 15_500, response.parsed_body.fetch("total_cents")
+  end
+
+  test "does not add a baby ticket quote to sightseeing tours without activity tickets" do
+    @tour.update!(adult_price_cents: nil, child_price_cents: nil, baby_price_label: "")
+    @payload[:items][0][:babies] = 1
+
+    post api_v1_bookings_url, params: @payload, as: :json
+
+    assert_response :created
+    item = response.parsed_body.fetch("items").first
+    assert_nil item.fetch("baby_activity_ticket")
+    assert_equal false, item.fetch("quoted_separately")
+    assert_equal 10_500, response.parsed_body.fetch("total_cents")
+  end
+
+  test "honours an explicitly quoted baby activity ticket" do
     @tour.update!(baby_price_label: "Quoted separately")
     @payload[:items][0][:babies] = 1
 
     post api_v1_bookings_url, params: @payload, as: :json
 
     assert_response :created
-    assert_equal true, response.parsed_body.fetch("items").first.fetch("quoted_separately")
+    item = response.parsed_body.fetch("items").first
+    assert_equal "Quoted separately", item.fetch("baby_activity_ticket")
+    assert_equal true, item.fetch("quoted_separately")
   end
 
   test "retries with the same idempotency key do not create duplicate bookings" do
