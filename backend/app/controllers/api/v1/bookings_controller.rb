@@ -64,10 +64,12 @@ module Api
             child_activity_cents = (tour.child_price_cents || 0) * children
             activity_cents = adult_activity_cents + child_activity_cents
             baby_label = tour.baby_price_label.to_s.strip
-            baby_quote_required = babies.positive? &&
-                                  (baby_label.blank? || baby_label.match?(/quote|separately|on request|tbc/i))
-            activity_quote_required = (adults.positive? && tour.adult_price_cents.nil?) ||
-                                      (children.positive? && tour.child_price_cents.nil?) ||
+            has_activity_tickets = tour.adult_price_cents.present? || tour.child_price_cents.present?
+            baby_quote_required = babies.positive? && has_activity_tickets &&
+                                  baby_label.match?(/quote|separately|on request|tbc/i)
+            activity_quote_required = has_activity_tickets &&
+                                      ((adults.positive? && tour.adult_price_cents.nil?) ||
+                                       (children.positive? && tour.child_price_cents.nil?)) ||
                                       baby_quote_required
             line_total = transport_cents + upgrade_cents + activity_cents
 
@@ -180,6 +182,7 @@ module Api
               transport_cents: item.transport_cents,
               vehicle_upgrade_cents: item.vehicle_upgrade_cents,
               activity_cents: item.activity_cents,
+              baby_activity_ticket: item.babies.positive? && (item.tour.adult_price_cents.present? || item.tour.child_price_cents.present?) ? (item.tour.baby_price_label.to_s.strip.presence || "FREE") : nil,
               quoted_separately: item.quoted_separately,
               transport_quote_required: item.transport_quote_required,
               line_total_cents: item.line_total_cents
