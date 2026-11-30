@@ -29,7 +29,9 @@ class Api::V1::ToursControllerTest < ActionDispatch::IntegrationTest
   end
   test "Chamarel tour exposes the Standard Car base fare" do
     tour = Tour.create!(name: "Chamarel Standard Car test", slug: "chamarel-standard-car-test", price_cents: 7000, currency: "EUR", published: true)
-    vehicle = VehicleOption.create!(name: "Standard Car", capacity: 4, upgrade_cents: 0, currency: "EUR", active: true)
+    vehicle = VehicleOption.find_or_initialize_by(name: "Standard Car")
+    vehicle.assign_attributes(capacity: 4, upgrade_cents: 0, currency: "EUR", active: true)
+    vehicle.save!
     TourVehiclePrice.create!(tour: tour, vehicle_option: vehicle, price_cents: 7000, currency: "EUR", active: true)
 
     get api_v1_tour_url(id: tour.slug), as: :json
