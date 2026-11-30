@@ -408,3 +408,24 @@ function openNativeDatePicker(input){if(!input)return;try{if(typeof input.showPi
 document.addEventListener('click',event=>{const field=event.target.closest('.tour-date-field,.transfer-form .field:has(input[type="date"]),.searchbar .field:has(#searchDate)');if(!field)return;const input=field.querySelector('input[type="date"]');if(input&&event.target!==input)openNativeDatePicker(input)});
 </script>
 </body></html>
+
+/* Travellers control: match the currency selector's light surface */
+.cart-group-control .tour-cart-edit,#cartGroupControl .tour-cart-edit{
+  background-color:#f3f7fc!important;
+  border-color:rgba(58,120,201,.28)!important;
+  color:#173653!important;
+}
+.cart-group-control .tour-cart-edit>span:not(.group-control-chevron),
+#cartGroupControl .tour-cart-edit>span:not(.group-control-chevron){
+  color:#173653!important;
+}
+.cart-group-control .tour-cart-edit strong,
+#cartGroupControl .tour-cart-edit strong{
+  background:#102b46!important;
+  color:#fff!important;
+}
+.group-control-icon{
+  background:#dceafa!important;
+  color:#2f6fb5!important;
+}
+.group-control-chevron{color:#3a78c9!important}
