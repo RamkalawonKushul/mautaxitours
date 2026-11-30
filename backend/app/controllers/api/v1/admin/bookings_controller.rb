@@ -107,6 +107,7 @@ module Api
                 transport_cents: item.transport_cents,
                 vehicle_upgrade_cents: item.vehicle_upgrade_cents,
                 activity_cents: item.activity_cents,
+                baby_activity_ticket: item.babies.positive? && (item.tour.adult_price_cents.present? || item.tour.child_price_cents.present?) ? (item.tour.baby_price_label.to_s.strip.presence || "FREE") : nil,
                 quoted_separately: item.quoted_separately,
                 transport_quote_required: item.transport_quote_required,
                 line_total_cents: item.line_total_cents
