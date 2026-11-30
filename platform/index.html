@@ -227,7 +227,7 @@ function renderCart(){
   const hasAdultPrice=!!tour.adult&&adult>0,hasChildPrice=!!tour.child&&child>0;
   const hasActivityPrice=hasAdultPrice||hasChildPrice;
   const babyLabel=String(tour.baby||'').trim();
-  if((pax.adults>0&&!hasAdultPrice)||(pax.children>0&&!hasChildPrice)||(pax.babies>0&&(!babyLabel||/quote|separately|on request|tbc/i.test(babyLabel))))activityWarnings.push(tour.name+': some activity tickets are unpriced and will be confirmed separately.');
+  if(hasActivityPrice&&((pax.adults>0&&!hasAdultPrice)||(pax.children>0&&!hasChildPrice)||(pax.babies>0&&/quote|separately|on request|tbc/i.test(babyLabel))))activityWarnings.push(tour.name+': some activity tickets are unpriced and will be confirmed separately.');
   const vehicle=vehicleFor(item,people);
   const transport=vehicle?vehiclePrice(tour,vehicle):0;
   const activity=(hasAdultPrice?adult*pax.adults:0)+(hasChildPrice?child*pax.children:0);
@@ -248,7 +248,7 @@ function renderCart(){
    if(hasChildPrice)parts.push(money(child,activityCurrency)+' / child');
    priceLines.push('Activity tickets: '+money(activity,activityCurrency)+' estimated ('+parts.join(' · ')+')');
   }
-  if(babyLabel&&!/quote|separately|on request|tbc/i.test(babyLabel))priceLines.push('Baby ticket: '+babyLabel);
+  if(hasActivityPrice&&pax.babies>0)priceLines.push('Baby activity ticket: '+(babyLabel||'FREE'));
   const pricedParts=[];
   if(vehicle&&transport>0)pricedParts.push(money(transport,transportCurrency));
   if(hasActivityPrice&&activity>0)pricedParts.push(money(activity,activityCurrency));
