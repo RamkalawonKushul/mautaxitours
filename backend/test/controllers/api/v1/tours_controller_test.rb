@@ -27,4 +27,19 @@ class Api::V1::ToursControllerTest < ActionDispatch::IntegrationTest
     result = response.parsed_body.find { |record| record.fetch("slug") == tour.slug }
     assert_empty result.fetch("vehicle_prices")
   end
+  test "Chamarel tour exposes the Standard Car base fare" do
+    tour = Tour.create!(name: "Chamarel Standard Car test", slug: "chamarel-standard-car-test", price_cents: 7000, currency: "EUR", published: true)
+    vehicle = VehicleOption.create!(name: "Standard Car", capacity: 4, upgrade_cents: 0, currency: "EUR", active: true)
+    TourVehiclePrice.create!(tour: tour, vehicle_option: vehicle, price_cents: 7000, currency: "EUR", active: true)
+
+    get api_v1_tour_url(id: tour.slug), as: :json
+
+    assert_response :success
+    standard_car = response.parsed_body.fetch("vehicle_prices").find { |price| price.fetch("vehicle_name") == "Standard Car" }
+    assert_not_nil standard_car
+    assert_equal 4, standard_car.fetch("capacity")
+    assert_equal 7000, standard_car.fetch("price_cents")
+    assert_equal "EUR", standard_car.fetch("currency")
+  end
+
 end
