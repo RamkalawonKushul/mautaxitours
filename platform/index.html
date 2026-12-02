@@ -236,6 +236,84 @@ body:has(#cartBackdrop.open) #openCart.cart-btn,body.cart-open #openCart.cart-bt
 .cart-group-control .tour-cart-edit strong{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:21px!important;height:21px!important;padding:0 6px!important;border-radius:7px!important;background:#fff!important;color:#102b46!important;font:800 11px "DM Sans",sans-serif!important;line-height:1!important}
 .group-control-chevron{color:#fff!important}
 
+
+/* MauTaxi cart UI system — consistent controls and brand palette */
+.cart-currency,
+.cart-group-control .tour-cart-edit,
+#cartGroupControl .tour-cart-edit{
+  box-sizing:border-box!important;
+  width:112px!important;min-width:112px!important;max-width:112px!important;
+  height:40px!important;min-height:40px!important;
+  padding:8px 28px 8px 11px!important;
+  border:1px solid rgba(58,120,201,.28)!important;
+  border-radius:10px!important;
+  background:#f3f7fc!important;
+  color:#173653!important;
+  box-shadow:none!important;
+  font:700 11px "DM Sans",sans-serif!important;
+}
+.cart-group-control .tour-cart-edit,
+#cartGroupControl .tour-cart-edit{
+  padding:8px 10px!important;
+  justify-content:center!important;
+  gap:7px!important;
+}
+.cart-group-control .tour-cart-edit:hover,
+#cartGroupControl .tour-cart-edit:hover,
+.cart-currency:hover{
+  background:#eaf2fb!important;
+  border-color:rgba(58,120,201,.42)!important;
+}
+.cart-group-control .tour-cart-edit>span:not(.group-control-chevron),
+#cartGroupControl .tour-cart-edit>span:not(.group-control-chevron){
+  color:#173653!important;font:700 11px "DM Sans",sans-serif!important;
+}
+.cart-group-control .tour-cart-edit strong,
+#cartGroupControl .tour-cart-edit strong{
+  display:grid!important;place-items:center!important;
+  min-width:20px!important;height:20px!important;padding:0 5px!important;
+  border-radius:6px!important;background:#dceafa!important;color:#245b9d!important;
+  font:800 10px "DM Sans",sans-serif!important;
+}
+.group-control-icon{background:transparent!important;color:#3a78c9!important}
+.group-control-chevron{color:#3a78c9!important}
+.tour-cart-close,.tour-checkout-back,.tour-cart-continue,
+.tour-cart-checkout,.tour-checkout-submit{
+  box-sizing:border-box!important;
+  min-height:42px!important;
+  border-radius:10px!important;
+  font:700 12px "DM Sans",sans-serif!important;
+  box-shadow:none!important;
+  transition:background .18s,border-color .18s,color .18s!important;
+}
+.tour-cart-close,.tour-checkout-back,.tour-cart-continue{
+  border:1px solid #d8e5f2!important;
+  background:#f3f7fc!important;color:#173653!important;
+}
+.tour-cart-close:hover,.tour-checkout-back:hover,.tour-cart-continue:hover{
+  background:#eaf2fb!important;border-color:#b8cde5!important;
+}
+.tour-cart-checkout,.tour-checkout-submit{
+  border:1px solid #3a78c9!important;
+  background:#3a78c9!important;color:#fff!important;
+}
+.tour-cart-checkout:hover,.tour-checkout-submit:hover{
+  background:#2f69b3!important;border-color:#2f69b3!important;
+}
+.tour-cart-actions{gap:10px!important}
+@media(max-width:600px){
+ .cart-currency,.cart-group-control .tour-cart-edit,#cartGroupControl .tour-cart-edit{
+   width:90px!important;min-width:90px!important;max-width:90px!important;
+   height:38px!important;min-height:38px!important;padding:7px 22px 7px 8px!important;
+   border-radius:9px!important;font-size:10px!important;
+ }
+ .cart-group-control .tour-cart-edit{padding:7px 7px!important;gap:5px!important}
+ .cart-group-control .tour-cart-edit strong,#cartGroupControl .tour-cart-edit strong{min-width:18px!important;height:18px!important;font-size:9px!important}
+ .tour-cart-close,.tour-checkout-back,.tour-cart-continue,.tour-cart-checkout,.tour-checkout-submit{
+   min-height:44px!important;border-radius:9px!important;font-size:11px!important;
+ }
+}
+
 </style></head><body>
 <div class="announce">Mauritius island experiences · private transfers · local expertise</div>
 <header class="header"><a class="brand" href="index.html" aria-label="MauTaxi Tours home"><img class="brand-logo" src="../assets/images/logo11.png" alt="MauTaxi Tours"><span class="brand-caption">Discover Mauritius</span></a><nav class="navlinks" id="navlinks"><a href="#tours">Explore tours</a><a href="#transfers">Transfers</a><a href="#why">Why MauTaxi</a><a href="#contact">Contact</a></nav><div class="nav-actions"><select class="currency" id="currencySelect" aria-label="Display currency" title="Display currency only; booking currencies remain in their original currencies"><option value="EUR">EUR €</option><option value="USD">USD $</option><option value="GBP">GBP £</option><option value="MUR">MUR Rs</option></select><button class="btn dark cart-btn" id="openCart" type="button" aria-label="Open My Trip" title="My Trip" aria-controls="cartBackdrop" aria-expanded="false"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg><span class="count" id="cartCount">0</span></button><button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu" aria-controls="navlinks" aria-expanded="false">☰</button></div></header>
@@ -408,24 +486,3 @@ function openNativeDatePicker(input){if(!input)return;try{if(typeof input.showPi
 document.addEventListener('click',event=>{const field=event.target.closest('.tour-date-field,.transfer-form .field:has(input[type="date"]),.searchbar .field:has(#searchDate)');if(!field)return;const input=field.querySelector('input[type="date"]');if(input&&event.target!==input)openNativeDatePicker(input)});
 </script>
 </body></html>
-
-/* Travellers control: match the currency selector's light surface */
-.cart-group-control .tour-cart-edit,#cartGroupControl .tour-cart-edit{
-  background-color:#f3f7fc!important;
-  border-color:rgba(58,120,201,.28)!important;
-  color:#173653!important;
-}
-.cart-group-control .tour-cart-edit>span:not(.group-control-chevron),
-#cartGroupControl .tour-cart-edit>span:not(.group-control-chevron){
-  color:#173653!important;
-}
-.cart-group-control .tour-cart-edit strong,
-#cartGroupControl .tour-cart-edit strong{
-  background:#102b46!important;
-  color:#fff!important;
-}
-.group-control-icon{
-  background:#dceafa!important;
-  color:#2f6fb5!important;
-}
-.group-control-chevron{color:#3a78c9!important}
