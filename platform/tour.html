@@ -558,7 +558,7 @@ mautaxiApplyDateMinimums();
    modal.insertBefore(grip,modal.firstChild);
   }
   const grip=modal.querySelector('.cart-sheet-grip');
-  let startY=0,lastY=0,lastTime=0,dragging=false;
+  let startY=0,lastY=0,startTime=0,dragging=false;
   const mobile=()=>window.matchMedia('(max-width: 600px)').matches;
   const reset=()=>{
    modal.classList.remove('is-dragging');
@@ -567,7 +567,7 @@ mautaxiApplyDateMinimums();
   };
   grip.addEventListener('pointerdown',event=>{
    if(!mobile()||!backdrop.classList.contains('open'))return;
-   dragging=true;startY=lastY=event.clientY;lastTime=performance.now();
+   dragging=true;startY=lastY=event.clientY;startTime=performance.now();
    modal.classList.add('is-dragging');
    grip.setPointerCapture?.(event.pointerId);
    event.preventDefault();
@@ -575,13 +575,13 @@ mautaxiApplyDateMinimums();
   grip.addEventListener('pointermove',event=>{
    if(!dragging)return;
    const delta=Math.max(0,event.clientY-startY);
-   lastY=event.clientY;lastTime=performance.now();
+   lastY=event.clientY;
    modal.style.setProperty('transform','translate3d(0,'+delta+'px,0)','important');
    modal.style.setProperty('transition','none','important');
   });
   const finish=()=>{
    if(!dragging)return;
-   const distance=Math.max(0,lastY-startY),elapsed=Math.max(1,performance.now()-lastTime);
+   const distance=Math.max(0,lastY-startY),elapsed=Math.max(1,performance.now()-startTime);
    const velocity=distance/elapsed;
    dragging=false;
    if(distance>105||velocity>.65){
