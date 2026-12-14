@@ -314,6 +314,41 @@ body:has(#cartBackdrop.open) #openCart.cart-btn,body.cart-open #openCart.cart-bt
  }
 }
 
+
+/* Mobile-sheet cart polish: shared controls, clean close affordance and drag handle */
+.tour-cart-head{position:relative;gap:12px;align-items:center}
+.tour-cart-close{flex:0 0 36px!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#536a80!important;font:400 27px/1 "DM Sans",sans-serif!important;box-shadow:none!important;display:grid!important;place-items:center!important;transition:background .18s,color .18s!important}
+.tour-cart-close:hover{background:#eef4fa!important;color:#173653!important}
+.tour-cart-head-tools{gap:8px!important}
+.cart-currency-control{min-width:0}
+.cart-currency,.cart-group-control .tour-cart-edit{
+ min-height:42px!important;height:42px!important;min-width:112px!important;
+ padding:0 30px 0 13px!important;border:1px solid rgba(58,120,201,.28)!important;
+ border-radius:12px!important;background-color:#f3f7fc!important;color:#173653!important;
+ box-shadow:0 2px 7px rgba(16,43,70,.045)!important;font:700 11px "DM Sans",sans-serif!important;
+ letter-spacing:.01em!important;display:inline-flex!important;align-items:center!important;justify-content:space-between!important;
+}
+.cart-currency{appearance:none!important;-webkit-appearance:none!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%233A78C9' stroke-width='1.5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important}
+.cart-group-control .tour-cart-edit{width:100%!important;gap:8px!important;padding-right:12px!important}
+.cart-group-control .tour-cart-edit span{color:#3A78C9!important}
+.cart-group-control .tour-cart-edit strong{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:7px;background:#dceafa;color:#245b9d;font-size:10px}
+.cart-sheet-grip{display:none}
+@media(max-width:600px){
+ .tour-cart-modal{touch-action:pan-y!important}
+ .tour-cart-head{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:start!important;gap:9px!important;padding-top:4px!important}
+ .tour-cart-head-main{min-width:0!important;padding-right:4px}
+ .tour-cart-head-main h2{font-size:22px!important}
+ .tour-cart-head-tools{grid-column:1/-1!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;width:100%!important;margin:2px 0 0!important;gap:9px!important}
+ .cart-group-control,.cart-currency-control{width:100%!important;min-width:0!important}
+ .cart-group-control .tour-cart-edit,.cart-currency{width:100%!important;min-width:0!important;max-width:none!important;height:44px!important;min-height:44px!important;font-size:12px!important}
+ .tour-cart-close{position:absolute!important;right:-5px!important;top:-7px!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}
+ .tour-cart-head-main{padding-right:32px}
+ .cart-sheet-grip{height:24px!important;margin:-13px auto 10px!important;width:54px!important;display:flex!important;align-items:center!important;justify-content:center!important;touch-action:none!important;cursor:grab!important;user-select:none!important;-webkit-user-select:none!important}
+ .cart-sheet-grip span{display:block;width:38px;height:5px;border-radius:99px;background:#c6d2df}
+ .tour-cart-modal.is-dragging{transition:none!important}
+}
+@media(prefers-reduced-motion:reduce){.tour-cart-close,.cart-currency,.cart-group-control .tour-cart-edit{transition:none!important}}
+
 </style></head><body>
 <div class="announce">Mauritius island experiences · private transfers · local expertise</div>
 <header class="header"><a class="brand" href="index.html" aria-label="MauTaxi Tours home"><img class="brand-logo" src="../assets/images/logo11.png" alt="MauTaxi Tours"><span class="brand-caption">Discover Mauritius</span></a><nav class="navlinks" id="navlinks"><a href="#tours">Explore tours</a><a href="#transfers">Transfers</a><a href="#why">Why MauTaxi</a><a href="#contact">Contact</a></nav><div class="nav-actions"><select class="currency" id="currencySelect" aria-label="Display currency" title="Display currency only; booking currencies remain in their original currencies"><option value="EUR">EUR €</option><option value="USD">USD $</option><option value="GBP">GBP £</option><option value="MUR">MUR Rs</option></select><button class="btn dark cart-btn" id="openCart" type="button" aria-label="Open My Trip" title="My Trip" aria-controls="cartBackdrop" aria-expanded="false"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg><span class="count" id="cartCount">0</span></button><button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu" aria-controls="navlinks" aria-expanded="false">☰</button></div></header>
@@ -484,5 +519,60 @@ function showMyTripAdded(message){
 // Delegate date clicks so static fields and dynamically rendered cart rows all work.
 function openNativeDatePicker(input){if(!input)return;try{if(typeof input.showPicker==='function')input.showPicker();else input.focus()}catch(error){input.focus()}}
 document.addEventListener('click',event=>{const field=event.target.closest('.tour-date-field,.transfer-form .field:has(input[type="date"]),.searchbar .field:has(#searchDate)');if(!field)return;const input=field.querySelector('input[type="date"]');if(input&&event.target!==input)openNativeDatePicker(input)});
+
+/* Mobile cart sheet gesture: drag the top grip down to dismiss; keep list scrolling independent. */
+(function(){
+ const backdrops=[document.getElementById('cartBackdrop'),document.getElementById('tourCartBackdrop')].filter(Boolean);
+ backdrops.forEach(backdrop=>{
+  const modal=backdrop.querySelector('.tour-cart-modal');
+  if(!modal)return;
+  if(!modal.querySelector('.cart-sheet-grip')){
+   const grip=document.createElement('div');grip.className='cart-sheet-grip';grip.setAttribute('aria-hidden','true');grip.innerHTML='<span></span>';
+   modal.insertBefore(grip,modal.firstChild);
+  }
+  const grip=modal.querySelector('.cart-sheet-grip');
+  let startY=0,lastY=0,lastTime=0,dragging=false;
+  const mobile=()=>window.matchMedia('(max-width: 600px)').matches;
+  const reset=()=>{
+   modal.classList.remove('is-dragging');
+   modal.style.removeProperty('transform');
+   modal.style.removeProperty('transition');
+  };
+  grip.addEventListener('pointerdown',event=>{
+   if(!mobile()||!backdrop.classList.contains('open'))return;
+   dragging=true;startY=lastY=event.clientY;lastTime=performance.now();
+   modal.classList.add('is-dragging');
+   grip.setPointerCapture?.(event.pointerId);
+   event.preventDefault();
+  });
+  grip.addEventListener('pointermove',event=>{
+   if(!dragging)return;
+   const delta=Math.max(0,event.clientY-startY);
+   lastY=event.clientY;lastTime=performance.now();
+   modal.style.setProperty('transform','translate3d(0,'+delta+'px,0)','important');
+   modal.style.setProperty('transition','none','important');
+  });
+  const finish=()=>{
+   if(!dragging)return;
+   const distance=Math.max(0,lastY-startY),elapsed=Math.max(1,performance.now()-lastTime);
+   const velocity=distance/elapsed;
+   dragging=false;
+   if(distance>105||velocity>.65){
+    reset();
+    if(backdrop.id==='cartBackdrop'&&typeof window.closeHomeCart==='function')window.closeHomeCart();
+    else if(backdrop.id==='tourCartBackdrop'&&typeof window.closeTourCart==='function')window.closeTourCart();
+    else {const close=backdrop.querySelector('.tour-cart-close');close?.click()}
+   }else{
+    modal.style.setProperty('transition','transform .28s cubic-bezier(.2,.75,.25,1)','important');
+    modal.style.setProperty('transform','translate3d(0,0,0)','important');
+    setTimeout(reset,300);
+   }
+  };
+  grip.addEventListener('pointerup',finish);
+  grip.addEventListener('pointercancel',finish);
+  window.addEventListener('resize',()=>{if(!mobile())reset()});
+ });
+})();
+
 </script>
 </body></html>
