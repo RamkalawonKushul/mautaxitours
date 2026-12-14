@@ -976,7 +976,7 @@ mautaxiApplyDateMinimums();
 document.addEventListener('click',function(event){
   if(event.target.closest('.tour-cart-inline-edit')||event.target.closest('.tour-cart-row-open'))return;
   const modal=document.querySelector('#tourCartBackdrop .tour-cart-modal');
-  if(!modal||!modal.contains(event.target))return;
+  if(!modal)return;
   const open=modal.querySelectorAll('.tour-cart-inline-edit.open');
   if(!open.length)return;
   const cart=readTourCart();
