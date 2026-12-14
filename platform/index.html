@@ -443,6 +443,71 @@ body:has(#cartBackdrop.open) #openCart.cart-btn,body.cart-open #openCart.cart-bt
  .tour-cart-row-main>b{justify-self:end}
 }
 
+
+/* Cart layout: keep the itinerary list as the only scrolling region. */
+.tour-cart-modal{
+ display:flex!important;flex-direction:column!important;
+ height:min(88dvh,760px)!important;max-height:min(88dvh,760px)!important;
+ min-height:0!important;overflow:hidden!important;
+}
+.tour-cart-head{flex:0 0 auto!important;align-items:center!important}
+.tour-cart-head-main{min-width:0}
+.tour-cart-head-main .eyebrow-blue{
+ font:800 10px/1.2 "DM Sans",sans-serif!important;letter-spacing:.15em!important;
+ text-transform:uppercase!important;color:#3A78C9!important;margin-bottom:5px!important;
+}
+.tour-cart-head-main h2{
+ margin:0!important;color:#102b46!important;
+ font:800 clamp(20px,3vw,24px)/1.12 Manrope,sans-serif!important;
+ letter-spacing:-.045em!important;
+}
+.tour-cart-intro{flex:0 0 auto!important;margin:8px 0 12px!important}
+.tour-cart-items{
+ flex:1 1 0!important;min-height:0!important;max-height:none!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+ overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+ scrollbar-gutter:stable;
+}
+.tour-cart-summary{
+ flex:0 0 auto!important;max-height:none!important;overflow:visible!important;
+ margin-top:10px!important;padding-top:12px!important;
+ background:#fff!important;border-top:1px solid #e7edf4!important;
+}
+.tour-cart-actions{
+ flex:0 0 auto!important;margin-top:10px!important;
+ padding-bottom:env(safe-area-inset-bottom,0px)!important;
+ background:#fff!important;
+}
+.tour-cart-modal.checkout-mode{display:block!important;overflow-y:auto!important;height:auto!important;min-height:0!important;max-height:88dvh!important}
+.tour-cart-modal.checkout-mode .tour-cart-checkout-panel{flex:0 0 auto!important}
+.cart-sheet-grip{
+ display:flex!important;justify-content:center!important;align-items:center!important;
+ width:100%!important;min-height:26px!important;flex:0 0 26px!important;
+ margin:-5px 0 8px!important;align-self:stretch!important;
+ cursor:grab!important;touch-action:none!important;user-select:none!important;
+ -webkit-user-select:none!important;
+}
+.cart-sheet-grip span{
+ display:block!important;width:42px!important;height:5px!important;border-radius:99px!important;
+ background:#b8c8d9!important;pointer-events:none!important;
+}
+.tour-cart-head{touch-action:pan-y}
+.tour-cart-head-main{touch-action:none!important;cursor:grab}
+.tour-cart-modal.is-dragging,.tour-cart-modal.is-dragging *{user-select:none!important;-webkit-user-select:none!important}
+@media(max-width:600px){
+ .tour-cart-modal:not(.checkout-mode){
+  height:88dvh!important;max-height:88dvh!important;min-height:0!important;
+  padding:12px 16px calc(10px + env(safe-area-inset-bottom))!important;
+  border-radius:22px 22px 0 0!important;
+ }
+ .tour-cart-intro{font-size:12px!important;line-height:1.4!important;margin:5px 0 9px!important}
+ .tour-cart-summary{margin-top:7px!important;padding-top:9px!important}
+ .tour-cart-actions{margin-top:8px!important;gap:9px!important}
+ .tour-cart-head-main h2{font-size:21px!important}
+ .cart-sheet-grip{min-height:30px!important;flex-basis:30px!important;margin:-4px 0 5px!important}
+ .tour-cart-head-main{touch-action:none!important}
+}
+
 </style></head><body>
 <div class="announce">Mauritius island experiences · private transfers · local expertise</div>
 <header class="header"><a class="brand" href="index.html" aria-label="MauTaxi Tours home"><img class="brand-logo" src="../assets/images/logo11.png" alt="MauTaxi Tours"><span class="brand-caption">Discover Mauritius</span></a><nav class="navlinks" id="navlinks"><a href="#tours">Explore tours</a><a href="#transfers">Transfers</a><a href="#why">Why MauTaxi</a><a href="#contact">Contact</a></nav><div class="nav-actions"><select class="currency" id="currencySelect" aria-label="Display currency" title="Display currency only; booking currencies remain in their original currencies"><option value="EUR">EUR €</option><option value="USD">USD $</option><option value="GBP">GBP £</option><option value="MUR">MUR Rs</option></select><button class="btn dark cart-btn" id="openCart" type="button" aria-label="Open My Trip" title="My Trip" aria-controls="cartBackdrop" aria-expanded="false"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg><span class="count" id="cartCount">0</span></button><button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu" aria-controls="navlinks" aria-expanded="false">☰</button></div></header>
@@ -593,14 +658,15 @@ function showMyTripAdded(message){
 function openNativeDatePicker(input){if(!input)return;try{if(typeof input.showPicker==='function')input.showPicker();else input.focus()}catch(error){input.focus()}}
 document.addEventListener('click',event=>{const field=event.target.closest('.tour-date-field,.transfer-form .field:has(input[type="date"]),.searchbar .field:has(#searchDate)');if(!field)return;const input=field.querySelector('input[type="date"]');if(input&&event.target!==input)openNativeDatePicker(input)});
 
-/* Reliable mobile sheet gesture: drag the grip or title area; controls remain tappable. */
+
+/* Mobile bottom-sheet gesture: the entire handle/header width is draggable. */
 (function(){
- const backdropIds=['cartBackdrop','tourCartBackdrop'];
- const backdrops=backdropIds.map(id=>document.getElementById(id)).filter(Boolean);
- backdrops.forEach(backdrop=>{
-  const modal=backdrop.querySelector('.tour-cart-modal');
+ const ids=['cartBackdrop','tourCartBackdrop'];
+ ids.forEach(id=>{
+  const backdrop=document.getElementById(id);
+  const modal=backdrop?.querySelector('.tour-cart-modal');
   const header=modal?.querySelector('.tour-cart-head');
-  if(!modal||!header)return;
+  if(!backdrop||!modal||!header)return;
   let grip=modal.querySelector('.cart-sheet-grip');
   if(!grip){
    grip=document.createElement('div');grip.className='cart-sheet-grip';
@@ -608,46 +674,46 @@ document.addEventListener('click',event=>{const field=event.target.closest('.tou
    modal.insertBefore(grip,modal.firstChild);
   }
   let active=false,pointerId=null,startY=0,lastY=0,startAt=0;
-  const isMobile=()=>window.matchMedia('(max-width: 600px)').matches;
-  const onDown=event=>{
-   if(!isMobile()||!backdrop.classList.contains('open'))return;
-   const target=event.target;
-   const canStart=target.closest('.cart-sheet-grip')||target.closest('.tour-cart-head-main');
-   if(!canStart||target.closest('button,select,input,a'))return;
-   active=true;pointerId=event.pointerId;startY=lastY=event.clientY;startAt=performance.now();
+  const mobile=()=>window.matchMedia('(max-width: 600px)').matches;
+  const down=e=>{
+   if(!mobile()||!backdrop.classList.contains('open'))return;
+   const target=e.target;
+   const inDragZone=target.closest('.cart-sheet-grip')||target.closest('.tour-cart-head');
+   if(!inDragZone||target.closest('button,select,input,a'))return;
+   active=true;pointerId=e.pointerId;startY=lastY=e.clientY;startAt=performance.now();
    modal.classList.add('is-dragging');
-   event.preventDefault();
+   try{e.target.setPointerCapture?.(e.pointerId)}catch(_){}
+   e.preventDefault();
   };
-  const onMove=event=>{
-   if(!active||event.pointerId!==pointerId)return;
-   const delta=Math.max(0,event.clientY-startY);
-   lastY=event.clientY;
-   modal.style.setProperty('transform','translate3d(0,'+delta+'px,0) scale(1)','important');
-   event.preventDefault();
+  const move=e=>{
+   if(!active||e.pointerId!==pointerId)return;
+   const delta=Math.max(0,e.clientY-startY);lastY=e.clientY;
+   modal.style.setProperty('transform','translate3d(0,'+delta+'px,0)','important');
+   e.preventDefault();
   };
-  const finish=event=>{
-   if(!active||(event&&event.pointerId!==pointerId))return;
+  const finish=e=>{
+   if(!active||(e&&e.pointerId!==pointerId))return;
    const distance=Math.max(0,lastY-startY);
-   const elapsed=Math.max(1,performance.now()-startAt);
-   const velocity=distance/elapsed;
+   const elapsed=Math.max(1,performance.now()-startAt),velocity=distance/elapsed;
    active=false;pointerId=null;modal.classList.remove('is-dragging');
-   if(distance>85|| (distance>25&&velocity>.55)){
+   if(distance>90||(distance>28&&velocity>.5)){
     modal.style.removeProperty('transform');modal.style.removeProperty('transition');
     const close=backdrop.querySelector('.tour-cart-close');
     if(close)close.click();
+    else backdrop.classList.remove('open');
     return;
    }
-   modal.style.setProperty('transition','transform .26s cubic-bezier(.2,.75,.25,1)','important');
-   modal.style.setProperty('transform','translate3d(0,0,0) scale(1)','important');
-   window.setTimeout(()=>{modal.style.removeProperty('transform');modal.style.removeProperty('transition')},280);
+   modal.style.setProperty('transition','transform .24s cubic-bezier(.2,.75,.25,1)','important');
+   modal.style.setProperty('transform','translate3d(0,0,0)','important');
+   window.setTimeout(()=>{modal.style.removeProperty('transform');modal.style.removeProperty('transition')},260);
   };
-  modal.addEventListener('pointerdown',onDown,{passive:false});
-  document.addEventListener('pointermove',onMove,{passive:false});
+  modal.addEventListener('pointerdown',down,{passive:false});
+  document.addEventListener('pointermove',move,{passive:false});
   document.addEventListener('pointerup',finish);
   document.addEventListener('pointercancel',finish);
  });
 })();
-;
+
 
 </script>
 </body></html>
