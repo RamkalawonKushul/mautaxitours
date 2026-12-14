@@ -349,6 +349,51 @@ body:has(#cartBackdrop.open) #openCart.cart-btn,body.cart-open #openCart.cart-bt
 }
 @media(prefers-reduced-motion:reduce){.tour-cart-close,.cart-currency,.cart-group-control .tour-cart-edit{transition:none!important}}
 
+
+/* App-like compact cart toolbar: keep controls beside the trip title on phones */
+@media(max-width:600px){
+ .tour-cart-modal{padding-top:13px!important}
+ .cart-sheet-grip{height:20px!important;margin:0 auto 7px!important;touch-action:none!important}
+ .cart-sheet-grip span{width:40px;height:4px;background:#c5d2df}
+ .tour-cart-head{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:flex-start!important;gap:7px!important;width:100%!important;
+  margin:0!important;padding:3px 25px 10px 0!important;position:relative!important;
+ }
+ .tour-cart-head-main{flex:1 1 auto!important;min-width:88px!important;padding:0!important}
+ .tour-cart-head-main .eyebrow-blue{font-size:9px!important;margin-bottom:2px!important}
+ .tour-cart-head-main h2{font-size:19px!important;line-height:1.15!important;white-space:nowrap!important}
+ .tour-cart-head-tools{
+  flex:0 0 auto!important;display:flex!important;flex-direction:row!important;
+  align-items:center!important;justify-content:flex-end!important;gap:6px!important;
+  width:auto!important;margin:0!important;grid-column:auto!important;
+ }
+ .cart-group-control,.cart-currency-control{width:auto!important;min-width:0!important;flex:0 1 auto!important}
+ .cart-group-control .tour-cart-edit,.cart-currency{
+  width:auto!important;min-width:0!important;max-width:none!important;
+  height:36px!important;min-height:36px!important;padding:0 8px!important;
+  border-radius:10px!important;font-size:10px!important;gap:5px!important;
+ }
+ .cart-currency{min-width:78px!important;padding-right:22px!important;background-position:right 7px center!important}
+ .cart-group-control .tour-cart-edit{min-width:88px!important;justify-content:center!important}
+ .cart-group-control .tour-cart-edit strong{min-width:17px!important;height:17px!important;font-size:9px!important}
+ .tour-cart-close{
+  position:absolute!important;right:-4px!important;top:0!important;
+  width:25px!important;height:28px!important;min-width:25px!important;min-height:28px!important;
+  padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;
+  color:#64788b!important;font-size:24px!important;line-height:1!important;
+ }
+ .cart-sheet-grip,.tour-cart-head-main{touch-action:none!important;user-select:none!important;-webkit-user-select:none!important}
+ .tour-cart-modal.is-dragging{transition:none!important;will-change:transform}
+}
+@media(max-width:370px){
+ .tour-cart-head{gap:5px!important;padding-right:22px!important}
+ .tour-cart-head-main{min-width:78px!important}
+ .tour-cart-head-main h2{font-size:17px!important}
+ .cart-group-control .tour-cart-edit{min-width:80px!important;font-size:9px!important}
+ .cart-currency{min-width:70px!important;font-size:9px!important}
+}
+
 </style></head><body>
 <div class="announce">Mauritius island experiences · private transfers · local expertise</div>
 <header class="header"><a class="brand" href="index.html" aria-label="MauTaxi Tours home"><img class="brand-logo" src="../assets/images/logo11.png" alt="MauTaxi Tours"><span class="brand-caption">Discover Mauritius</span></a><nav class="navlinks" id="navlinks"><a href="#tours">Explore tours</a><a href="#transfers">Transfers</a><a href="#why">Why MauTaxi</a><a href="#contact">Contact</a></nav><div class="nav-actions"><select class="currency" id="currencySelect" aria-label="Display currency" title="Display currency only; booking currencies remain in their original currencies"><option value="EUR">EUR €</option><option value="USD">USD $</option><option value="GBP">GBP £</option><option value="MUR">MUR Rs</option></select><button class="btn dark cart-btn" id="openCart" type="button" aria-label="Open My Trip" title="My Trip" aria-controls="cartBackdrop" aria-expanded="false"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg><span class="count" id="cartCount">0</span></button><button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu" aria-controls="navlinks" aria-expanded="false">☰</button></div></header>
@@ -520,59 +565,61 @@ function showMyTripAdded(message){
 function openNativeDatePicker(input){if(!input)return;try{if(typeof input.showPicker==='function')input.showPicker();else input.focus()}catch(error){input.focus()}}
 document.addEventListener('click',event=>{const field=event.target.closest('.tour-date-field,.transfer-form .field:has(input[type="date"]),.searchbar .field:has(#searchDate)');if(!field)return;const input=field.querySelector('input[type="date"]');if(input&&event.target!==input)openNativeDatePicker(input)});
 
-/* Mobile cart sheet gesture: drag the top grip down to dismiss; keep list scrolling independent. */
+/* Reliable mobile sheet gesture: drag the grip or title area; controls remain tappable. */
 (function(){
- const backdrops=[document.getElementById('cartBackdrop'),document.getElementById('tourCartBackdrop')].filter(Boolean);
+ const backdropIds=['cartBackdrop','tourCartBackdrop'];
+ const backdrops=backdropIds.map(id=>document.getElementById(id)).filter(Boolean);
  backdrops.forEach(backdrop=>{
   const modal=backdrop.querySelector('.tour-cart-modal');
-  if(!modal)return;
-  if(!modal.querySelector('.cart-sheet-grip')){
-   const grip=document.createElement('div');grip.className='cart-sheet-grip';grip.setAttribute('aria-hidden','true');grip.innerHTML='<span></span>';
+  const header=modal?.querySelector('.tour-cart-head');
+  if(!modal||!header)return;
+  let grip=modal.querySelector('.cart-sheet-grip');
+  if(!grip){
+   grip=document.createElement('div');grip.className='cart-sheet-grip';
+   grip.setAttribute('aria-hidden','true');grip.innerHTML='<span></span>';
    modal.insertBefore(grip,modal.firstChild);
   }
-  const grip=modal.querySelector('.cart-sheet-grip');
-  let startY=0,lastY=0,startTime=0,dragging=false;
-  const mobile=()=>window.matchMedia('(max-width: 600px)').matches;
-  const reset=()=>{
-   modal.classList.remove('is-dragging');
-   modal.style.removeProperty('transform');
-   modal.style.removeProperty('transition');
-  };
-  grip.addEventListener('pointerdown',event=>{
-   if(!mobile()||!backdrop.classList.contains('open'))return;
-   dragging=true;startY=lastY=event.clientY;startTime=performance.now();
+  let active=false,pointerId=null,startY=0,lastY=0,startAt=0;
+  const isMobile=()=>window.matchMedia('(max-width: 600px)').matches;
+  const onDown=event=>{
+   if(!isMobile()||!backdrop.classList.contains('open'))return;
+   const target=event.target;
+   const canStart=target.closest('.cart-sheet-grip')||target.closest('.tour-cart-head-main');
+   if(!canStart||target.closest('button,select,input,a'))return;
+   active=true;pointerId=event.pointerId;startY=lastY=event.clientY;startAt=performance.now();
    modal.classList.add('is-dragging');
-   grip.setPointerCapture?.(event.pointerId);
    event.preventDefault();
-  });
-  grip.addEventListener('pointermove',event=>{
-   if(!dragging)return;
+  };
+  const onMove=event=>{
+   if(!active||event.pointerId!==pointerId)return;
    const delta=Math.max(0,event.clientY-startY);
    lastY=event.clientY;
-   modal.style.setProperty('transform','translate3d(0,'+delta+'px,0)','important');
-   modal.style.setProperty('transition','none','important');
-  });
-  const finish=()=>{
-   if(!dragging)return;
-   const distance=Math.max(0,lastY-startY),elapsed=Math.max(1,performance.now()-startTime);
-   const velocity=distance/elapsed;
-   dragging=false;
-   if(distance>105||velocity>.65){
-    reset();
-    if(backdrop.id==='cartBackdrop'&&typeof window.closeHomeCart==='function')window.closeHomeCart();
-    else if(backdrop.id==='tourCartBackdrop'&&typeof window.closeTourCart==='function')window.closeTourCart();
-    else {const close=backdrop.querySelector('.tour-cart-close');close?.click()}
-   }else{
-    modal.style.setProperty('transition','transform .28s cubic-bezier(.2,.75,.25,1)','important');
-    modal.style.setProperty('transform','translate3d(0,0,0)','important');
-    setTimeout(reset,300);
-   }
+   modal.style.setProperty('transform','translate3d(0,'+delta+'px,0) scale(1)','important');
+   event.preventDefault();
   };
-  grip.addEventListener('pointerup',finish);
-  grip.addEventListener('pointercancel',finish);
-  window.addEventListener('resize',()=>{if(!mobile())reset()});
+  const finish=event=>{
+   if(!active||(event&&event.pointerId!==pointerId))return;
+   const distance=Math.max(0,lastY-startY);
+   const elapsed=Math.max(1,performance.now()-startAt);
+   const velocity=distance/elapsed;
+   active=false;pointerId=null;modal.classList.remove('is-dragging');
+   if(distance>85|| (distance>25&&velocity>.55)){
+    modal.style.removeProperty('transform');modal.style.removeProperty('transition');
+    const close=backdrop.querySelector('.tour-cart-close');
+    if(close)close.click();
+    return;
+   }
+   modal.style.setProperty('transition','transform .26s cubic-bezier(.2,.75,.25,1)','important');
+   modal.style.setProperty('transform','translate3d(0,0,0) scale(1)','important');
+   window.setTimeout(()=>{modal.style.removeProperty('transform');modal.style.removeProperty('transition')},280);
+  };
+  modal.addEventListener('pointerdown',onDown,{passive:false});
+  document.addEventListener('pointermove',onMove,{passive:false});
+  document.addEventListener('pointerup',finish);
+  document.addEventListener('pointercancel',finish);
  });
 })();
+;
 
 </script>
 </body></html>
