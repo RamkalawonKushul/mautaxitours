@@ -669,6 +669,12 @@ body.tour-cart-open #tourCartFab{opacity:0!important;visibility:hidden!important
 @media(max-width:600px){body:has(#tourCartBackdrop.open) #tourCartFab.tour-cart-fab{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:scale(.82)!important}body:has(#cartBackdrop.open) #openCart.cart-btn{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:scale(.82)!important}}
 /* Ask mobile browsers to render native date controls in day/month/year order. */
 input[type="date"]{font-variant-numeric:tabular-nums}
+ 
+/* Final mobile action alignment: equal buttons centred within the full sheet width. */
+@media(max-width:600px){
+ #tourCartBackdrop .tour-cart-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;justify-content:center!important;align-items:stretch!important;justify-items:stretch!important}
+ #tourCartBackdrop .tour-cart-actions>button{display:flex!important;width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;box-sizing:border-box!important;align-items:center!important;justify-content:center!important;text-align:center!important}
+}
 </style></head>
 <body>
 <div class="top">Trusted Since 2000 · First of the Millennium</div>
@@ -724,7 +730,7 @@ const DEFAULT_TOUR_VEHICLES=[];
 const TOUR_VEHICLES=(()=>{try{const v=JSON.parse(localStorage.getItem('mautaxi_vehicle_options_v1')||'null');return Array.isArray(v)&&v.length?v:DEFAULT_TOUR_VEHICLES}catch(e){return DEFAULT_TOUR_VEHICLES}})();
 const parsePrice=value=>{const n=Number.parseFloat(String(value||'').replace(/[^0-9.,]/g,'').replace(',','.'));return Number.isFinite(n)?n:0};
 const euro=(value,sourceCurrency='EUR')=>window.MAUTAXI_CURRENCY?window.MAUTAXI_CURRENCY.format(value,sourceCurrency):new Intl.NumberFormat('en-US',{style:'currency',currency:sourceCurrency,minimumFractionDigits:0,maximumFractionDigits:0}).format(Number(value||0));
-function displayTotal(parts){const display=window.MAUTAXI_CURRENCY?.getCurrency()||'EUR',converted=parts.map(([value,code])=>window.MAUTAXI_CURRENCY?.convert(value,code||'EUR')??null);if(converted.every(value=>value!==null))return euro(converted.reduce((sum,value)=>sum+value,0),display);return parts.filter(([value])=>Number(value)>0).map(([value,code])=>euro(value,code||'EUR')).join(' + ')||euro(0,display)}
+function displayTotal(parts){const display=window.MAUTAXI_CURRENCY?.getCurrency()||'EUR',converted=parts.map(([value,code])=>window.MAUTAXI_CURRENCY?.convert(value,code||'EUR')??null);if(converted.every(value=>value!==null))return euro(converted.reduce((sum,value)=>sum+value,0),display);return 'Currency conversion unavailable'}
 function displayCurrencyTotals(totals){const entries=Object.entries(totals).filter(([,value])=>value>0),display=window.MAUTAXI_CURRENCY?.getCurrency()||'EUR',converted=entries.map(([code,value])=>window.MAUTAXI_CURRENCY?.convert(value,code)??null);if(!entries.length)return euro(0,display);if(converted.some(value=>value===null))return entries.map(([code,value])=>euro(value,code)).join(' · ');return euro(converted.reduce((sum,value)=>sum+value,0),display)}
 function displayCombinedTotals(first,second){const merged={...first};Object.entries(second).forEach(([code,value])=>{merged[code]=(merged[code]||0)+value});return displayCurrencyTotals(merged)}
 const editingCartItem=new URLSearchParams(location.search).get('editTrip')==='1';const paxSaved=(()=>{try{const saved=JSON.parse(localStorage.getItem('mautaxi_cart_v2')||'[]').find(x=>x.id===t.id)?.passengers;if(editingCartItem)return saved||{adults:2,children:0,babies:0};return JSON.parse(localStorage.getItem('mautaxi_passengers_v1')||'{}')}catch(e){return {}}})();
@@ -766,7 +772,7 @@ function readTourCart(){try{return JSON.parse(localStorage.getItem('mautaxi_cart
 
 function readTourPassengers(){try{return JSON.parse(localStorage.getItem('mautaxi_passengers_v1')||'{"adults":2,"children":0,"babies":0}')}catch(e){return {adults:2,children:0,babies:0}}}
 function cartItemPassengers(item){const p=item?.passengers||readTourPassengers();return {adults:Math.max(1,Number(p.adults??2)),children:Math.max(0,Number(p.children??0)),babies:Math.max(0,Number(p.babies??0))}}
-function cartDateConflict(items,date,exceptId){return !!date&&items.some(x=>String(x.id)!==String(exceptId)&&x.date===date)}
+function cartDateConflict(items,date,exceptId){const selected=String(date||'').slice(0,10);return !!selected&&items.some(x=>String(x.id)!==String(exceptId)&&String(x.date||'').slice(0,10)===selected)}
 function getCartTour(item){return (item.id===t.id?t:null)||(window.MAUTAXI_TOURS||[]).find(x=>x.id===item.id)}
 function tourCartTotals(){
  const cart=readTourCart(),transportTotals={},activityTotals={};let total=0,transportTotal=0,activityTotal=0,totalTravellers=0;
