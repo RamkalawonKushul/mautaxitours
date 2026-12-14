@@ -395,6 +395,33 @@ body:has(#cartBackdrop.open) #openCart.cart-btn,body.cart-open #openCart.cart-bt
 }
 
 
+
+/* Keep the cart shell fixed; only the itinerary list scrolls */
+.tour-cart-modal{
+ display:flex!important;flex-direction:column!important;
+ overflow:hidden!important;min-height:0!important;
+}
+.tour-cart-head,.tour-cart-intro,.tour-cart-summary,.tour-cart-actions{
+ flex:0 0 auto!important;
+}
+.tour-cart-items{
+ flex:1 1 auto!important;min-height:90px!important;max-height:none!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+ overscroll-behavior:contain!important;
+ -webkit-overflow-scrolling:touch!important;
+ scrollbar-gutter:stable;
+}
+.tour-cart-summary{max-height:34vh;overflow-y:auto;overscroll-behavior:contain}
+.tour-cart-actions{padding-bottom:env(safe-area-inset-bottom,0px)}
+.tour-cart-modal.checkout-mode{overflow-y:auto!important;display:block!important}
+.tour-cart-modal.checkout-mode .tour-cart-checkout-panel{flex:0 0 auto}
+@media(max-width:600px){
+ .tour-cart-modal:not(.checkout-mode){height:auto!important;max-height:88dvh!important}
+ .tour-cart-items{min-height:80px!important}
+ .tour-cart-summary{max-height:25dvh!important}
+ .tour-cart-actions{margin-top:9px!important}
+}
+
 /* Per-experience editing and compact cart header */
 .cart-group-control{display:none!important}
 .tour-cart-row-open{display:block;width:100%;padding:0;text-align:left;border:0;background:transparent;color:inherit;cursor:pointer}
