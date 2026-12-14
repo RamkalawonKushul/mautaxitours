@@ -652,6 +652,46 @@ body:has(#cartBackdrop.open) #openCart.cart-btn,body.cart-open #openCart.cart-bt
   }
 }
 
+
+/* Final alignment pass: a true two-column action grid keeps both buttons identical. */
+.tour-cart-actions{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  justify-items:stretch!important;
+  gap:10px!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+}
+.tour-cart-actions button{
+  display:flex!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:46px!important;
+  min-height:46px!important;
+  max-height:46px!important;
+  margin:0!important;
+  flex:none!important;
+  box-sizing:border-box!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:0 8px!important;
+  line-height:1.15!important;
+  white-space:normal!important;
+  text-align:center!important;
+}
+@media(max-width:600px){
+  .tour-cart-actions{gap:8px!important}
+  .tour-cart-actions button{
+    height:44px!important;
+    min-height:44px!important;
+    max-height:44px!important;
+    padding:0 5px!important;
+    font-size:11px!important;
+  }
+}
+
 </style></head><body>
 <div class="announce">Mauritius island experiences · private transfers · local expertise</div>
 <header class="header"><a class="brand" href="index.html" aria-label="MauTaxi Tours home"><img class="brand-logo" src="../assets/images/logo11.png" alt="MauTaxi Tours"><span class="brand-caption">Discover Mauritius</span></a><nav class="navlinks" id="navlinks"><a href="#tours">Explore tours</a><a href="#transfers">Transfers</a><a href="#why">Why MauTaxi</a><a href="#contact">Contact</a></nav><div class="nav-actions"><select class="currency" id="currencySelect" aria-label="Display currency" title="Display currency only; booking currencies remain in their original currencies"><option value="EUR">EUR €</option><option value="USD">USD $</option><option value="GBP">GBP £</option><option value="MUR">MUR Rs</option></select><button class="btn dark cart-btn" id="openCart" type="button" aria-label="Open My Trip" title="My Trip" aria-controls="cartBackdrop" aria-expanded="false"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg><span class="count" id="cartCount">0</span></button><button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu" aria-controls="navlinks" aria-expanded="false">☰</button></div></header>
@@ -860,4 +900,18 @@ document.addEventListener('click',event=>{const field=event.target.closest('.tou
 
 
 </script>
+
+<script>
+/* Dismiss an open passenger/details panel when the user clicks elsewhere in My Trip. */
+document.addEventListener('click',function(event){
+  if(event.target.closest('.tour-cart-inline-edit')||event.target.closest('.tour-cart-row-open'))return;
+  const modal=document.querySelector('#cartBackdrop .tour-cart-modal');
+  if(!modal||!modal.contains(event.target))return;
+  const open=modal.querySelectorAll('.tour-cart-inline-edit.open');
+  if(!open.length)return;
+  cart.forEach(item=>{item.editorOpen=false});
+  saveCart();
+});
+</script>
+
 </body></html>
