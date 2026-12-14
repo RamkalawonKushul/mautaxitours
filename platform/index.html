@@ -394,6 +394,28 @@ body:has(#cartBackdrop.open) #openCart.cart-btn,body.cart-open #openCart.cart-bt
  .cart-currency{min-width:70px!important;font-size:9px!important}
 }
 
+
+/* Per-experience editing and compact cart header */
+.cart-group-control{display:none!important}
+.tour-cart-row-open{display:block;width:100%;padding:0;text-align:left;border:0;background:transparent;color:inherit;cursor:pointer}
+.tour-cart-row-open b{display:block;color:#173653;font:800 14px Manrope,sans-serif}
+.tour-cart-row-open small{display:block;color:#687b8e;font:500 11px/1.45 "DM Sans",sans-serif;margin-top:4px}
+.tour-cart-row-open:hover b{color:#3A78C9}
+.tour-cart-inline-edit{display:none;margin:9px 0;padding:11px;background:#f4f8fc;border:1px solid #dce7f2;border-radius:12px}
+.tour-cart-inline-edit.open{display:block}
+.tour-cart-inline-edit .tour-cart-pax{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px}
+.tour-cart-inline-edit label{display:block;color:#687b8e;font-size:10px;font-weight:700}
+.tour-cart-inline-edit select{display:block;width:100%;min-width:0;margin-top:5px;padding:8px 5px;border:1px solid #d6e2ee;border-radius:8px;background:#fff;color:#173653;font-size:12px}
+.tour-cart-inline-edit>small{color:#718398;font-size:10px}
+@media(max-width:600px){
+ .tour-cart-head{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;padding-right:0!important}
+ .tour-cart-head-main{flex:1 1 auto!important;min-width:0!important}
+ .tour-cart-head-tools{flex:0 0 auto!important;display:flex!important;width:auto!important;margin:0!important}
+ .tour-cart-close{display:none!important}
+ .tour-cart-row-main{grid-template-columns:minmax(0,1fr)!important}
+ .tour-cart-row-main>b{justify-self:end}
+}
+
 </style></head><body>
 <div class="announce">Mauritius island experiences · private transfers · local expertise</div>
 <header class="header"><a class="brand" href="index.html" aria-label="MauTaxi Tours home"><img class="brand-logo" src="../assets/images/logo11.png" alt="MauTaxi Tours"><span class="brand-caption">Discover Mauritius</span></a><nav class="navlinks" id="navlinks"><a href="#tours">Explore tours</a><a href="#transfers">Transfers</a><a href="#why">Why MauTaxi</a><a href="#contact">Contact</a></nav><div class="nav-actions"><select class="currency" id="currencySelect" aria-label="Display currency" title="Display currency only; booking currencies remain in their original currencies"><option value="EUR">EUR €</option><option value="USD">USD $</option><option value="GBP">GBP £</option><option value="MUR">MUR Rs</option></select><button class="btn dark cart-btn" id="openCart" type="button" aria-label="Open My Trip" title="My Trip" aria-controls="cartBackdrop" aria-expanded="false"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg><span class="count" id="cartCount">0</span></button><button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu" aria-controls="navlinks" aria-expanded="false">☰</button></div></header>
@@ -482,7 +504,7 @@ document.getElementById('continueCart').onclick=()=>hideModal('cartBackdrop');
 document.getElementById('closeCheckout').onclick=()=>hideModal('checkoutBackdrop');
 ['cartBackdrop','checkoutBackdrop'].forEach(id=>{const backdrop=document.getElementById(id);backdrop.addEventListener('click',event=>{if(event.target===backdrop)hideModal(id)})});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){const open=document.querySelector('.modal-backdrop.open');if(open)hideModal(open.id)}});
-document.getElementById('checkoutBtn').onclick=()=>{if(!cart.length)return;const missingDate=cart.find(item=>!item.date);if(missingDate){const field=document.querySelector('[data-tour-date="'+missingDate.id+'"]');if(field){field.closest('.tour-date-field')?.classList.add('tour-date-missing');field.focus();field.scrollIntoView({behavior:'smooth',block:'center'});}toast('Please choose a date for each experience before continuing.');return}const tooLarge=cart.some(item=>{const p=itemPassengers(item);return p.adults+p.children+p.babies>22});if(tooLarge){toast('A tour has more than 22 passengers. Please contact us for a multiple-vehicle quote.');return}hideModal('cartBackdrop');showModal('checkoutBackdrop');document.getElementById('checkoutDate').value=cart[0]?.date||document.getElementById('searchDate').value;const pax=sharedPassengers();document.getElementById('checkoutPassengers').value=pax.adults+pax.children+pax.babies};
+document.getElementById('checkoutBtn').onclick=()=>{if(!cart.length)return;const missingDate=cart.find(item=>!item.date);if(missingDate){const field=document.querySelector('[data-tour-date="'+missingDate.id+'"]');if(field){field.closest('.tour-date-field')?.classList.add('tour-date-missing');field.focus();field.scrollIntoView({behavior:'smooth',block:'center'});}toast('Please choose a date for each experience before continuing.');return}const duplicateDates=cart.filter((item,index)=>cart.findIndex(other=>other.date&&other.date===item.date)!==index);if(duplicateDates.length){toast('Only one tour can be booked per date. Please choose different dates.');const field=document.querySelector('[data-tour-date="'+duplicateDates[0].id+'"]');field?.focus();return}const tooLarge=cart.some(item=>{const p=itemPassengers(item);return p.adults+p.children+p.babies>22});if(tooLarge){toast('A tour has more than 22 passengers. Please contact us for a multiple-vehicle quote.');return}hideModal('cartBackdrop');showModal('checkoutBackdrop');document.getElementById('checkoutDate').value=cart[0]?.date||document.getElementById('searchDate').value;const paxTotal=cart.reduce((sum,item)=>{const p=itemPassengers(item);return sum+p.adults+p.children+p.babies},0);document.getElementById('checkoutPassengers').value=paxTotal};
 document.getElementById('checkoutForm').onsubmit=async e=>{
  e.preventDefault();if(!cart.length)return;
  const data=Object.fromEntries(new FormData(e.target));data.date=data.date||cart[0]?.date||'';
