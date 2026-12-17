@@ -938,6 +938,47 @@ input[type="date"]{font-variant-numeric:tabular-nums}
  #tourCartBackdrop .tour-cart-actions>button{display:flex!important;width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;box-sizing:border-box!important;align-items:center!important;justify-content:center!important;text-align:center!important}
 }
 
+
+/* Mobile My Trip: reserve a dedicated scroll track for itinerary rows. */
+@media(max-width:600px){
+  #tourCartBackdrop .tour-cart-modal:not(.checkout-mode){
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto minmax(0,1fr) auto auto!important;
+    align-content:stretch!important;
+    align-items:stretch!important;
+    height:88dvh!important;
+    min-height:0!important;
+    max-height:88dvh!important;
+    overflow:hidden!important;
+  }
+  #tourCartBackdrop .tour-cart-head{grid-row:1;min-width:0}
+  #tourCartBackdrop .tour-cart-intro{display:none!important}
+  #tourCartBackdrop .tour-cart-items{
+    grid-row:2;
+    min-height:0!important;
+    max-height:none!important;
+    height:auto!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+    scrollbar-gutter:stable;
+    padding-bottom:8px!important;
+  }
+  #tourCartBackdrop .tour-cart-summary{
+    grid-row:3;
+    min-height:0!important;
+    max-height:34dvh!important;
+    overflow-y:auto!important;
+    margin:6px 0 0!important;
+  }
+  #tourCartBackdrop .tour-cart-actions{
+    grid-row:4;
+    margin:7px 0 0!important;
+    padding-bottom:env(safe-area-inset-bottom,0px)!important;
+  }
+}
 </style></head>
 <body>
 <div class="top">Trusted Since 2000 · First of the Millennium</div>
