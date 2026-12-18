@@ -995,6 +995,7 @@ body:has(#cartBackdrop.open) #openCart{opacity:0!important;visibility:hidden!imp
 @media(max-width:600px){#openCart.tour-cart-fab{right:17px!important;bottom:calc(17px + env(safe-area-inset-bottom))!important;width:52px!important;height:52px!important}.modal-backdrop{align-items:flex-end;padding:0}.modal{width:100%;max-height:92dvh;border-radius:20px 20px 0 0;padding:20px 16px calc(18px + env(safe-area-inset-bottom))}.checkout-grid{grid-template-columns:1fr}.checkout-grid .field.full{grid-column:auto}}
 </style>
 <link rel="stylesheet" href="shared-cart.css">
+<script src="cart-state.js"></script>
 </head>
 <body>
 <div class="top">Trusted Since 2000 · First of the Millennium</div>
@@ -1007,7 +1008,7 @@ mautaxiApplyDateMinimums();
 document.addEventListener('change',event=>{const input=event.target;if(!input.matches?.('input[type="date"]'))return;input.min=mautaxiToday();if(input.value&&input.value<input.min){input.value='';input.setCustomValidity('Please choose today or a future date.');input.reportValidity();input.setCustomValidity('');}});
 </script>
 <script>
-let cart=(()=>{try{return JSON.parse(localStorage.getItem('mautaxi_cart_v2')||'[]').map(x=>({...x,qty:1}))}catch(e){return []}})();const params=new URLSearchParams(location.search), id=params.get('id'), baseTours=window.MAUTAXI_TOURS||[], overrides=(()=>{try{return JSON.parse(localStorage.getItem('mautaxi_tour_overrides_v1')||'{}')}catch(e){return {}}})(), custom=(()=>{try{return JSON.parse(localStorage.getItem('mautaxi_custom_tours_v1')||'[]')}catch(e){return []}})(), tours=baseTours.map(x=>({...x,...(overrides[x.id]||{})})).concat(custom), cachedDetail=sessionStorage.getItem('mautaxi_live_tour_'+id);let t=cachedDetail?JSON.parse(cachedDetail):tours.find(x=>x.id===id);if(t){const cachedIndex=tours.findIndex(x=>String(x.id)===String(t.id));if(cachedIndex>=0)Object.assign(tours[cachedIndex],t);else tours.push(t)}if(cachedDetail)sessionStorage.removeItem('mautaxi_live_tour_'+id);
+let cart=window.MAUTAXI_CART_STATE.load();const params=new URLSearchParams(location.search), id=params.get('id'), baseTours=window.MAUTAXI_TOURS||[], overrides=(()=>{try{return JSON.parse(localStorage.getItem('mautaxi_tour_overrides_v1')||'{}')}catch(e){return {}}})(), custom=(()=>{try{return JSON.parse(localStorage.getItem('mautaxi_custom_tours_v1')||'[]')}catch(e){return []}})(), tours=baseTours.map(x=>({...x,...(overrides[x.id]||{})})).concat(custom), cachedDetail=sessionStorage.getItem('mautaxi_live_tour_'+id);let t=cachedDetail?JSON.parse(cachedDetail):tours.find(x=>x.id===id);if(t){const cachedIndex=tours.findIndex(x=>String(x.id)===String(t.id));if(cachedIndex>=0)Object.assign(tours[cachedIndex],t);else tours.push(t)}if(cachedDetail)sessionStorage.removeItem('mautaxi_live_tour_'+id);
 document.getElementById('year').textContent=new Date().getFullYear();
 const pretty=s=>String(s||'').toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()).replace(/\b(Aux|De|Du|Des|Et|The|And|Of)\b/g,c=>c.toLowerCase());
 const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
