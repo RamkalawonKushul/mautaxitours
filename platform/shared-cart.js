@@ -1,6 +1,6 @@
 /* MauTaxi shared My Trip cart. This is the single cart implementation used by home and tour pages. */
 function cartToast(message){const el=document.getElementById('toast');if(el){el.textContent=message;el.classList.add('show');clearTimeout(window.mautaxiCartToastTimer);window.mautaxiCartToastTimer=setTimeout(()=>el.classList.remove('show'),2600)}else console.info(message)}
-function saveCart(){localStorage.setItem('mautaxi_cart_v2',JSON.stringify(cart));const count=document.getElementById('cartCount');if(count)count.textContent=cart.length;const homeTripCount=document.getElementById('homeTripCount');if(homeTripCount)homeTripCount.textContent='('+cart.length+')';document.getElementById('openCart')?.setAttribute('aria-label','Open your itinerary cart, '+cart.length+' '+(cart.length===1?'experience':'experiences'));renderCart()}
+function saveCart(){cart=window.MAUTAXI_CART_STATE.save(cart);const count=document.getElementById('cartCount');if(count)count.textContent=cart.length;const homeTripCount=document.getElementById('homeTripCount');if(homeTripCount)homeTripCount.textContent='('+cart.length+')';document.getElementById('openCart')?.setAttribute('aria-label','Open your itinerary cart, '+cart.length+' '+(cart.length===1?'experience':'experiences'));renderCart()}
 function addTour(id){const t=tours.find(x=>x.id===id);if(cart.some(x=>x.id===id)){cartToast(t.name+' is already in your trip');document.getElementById('openCart')?.click();return}const date=document.getElementById('searchDate')?.value||'';if(cartDateConflict(cart,date,null)){cartToast('You can only add one tour per date. Choose a different date.');return}cart.push({id,qty:1,date,passengers:{adults:2,children:0,babies:0}});saveCart();showMyTripAdded(t.name+' added to My Trip')}
 function money(value,sourceCurrency='EUR'){return window.MAUTAXI_CURRENCY?window.MAUTAXI_CURRENCY.format(value,sourceCurrency):new Intl.NumberFormat('en-US',{style:'currency',currency:sourceCurrency||'EUR',minimumFractionDigits:0,maximumFractionDigits:0}).format(Number(value||0))}
 function currencyTotal(totals){const entries=Object.entries(totals).filter(([,value])=>value>0),display=window.MAUTAXI_CURRENCY?.getCurrency()||'EUR',converted=entries.map(([code,value])=>window.MAUTAXI_CURRENCY?.convert(value,code)??null);if(!entries.length)return {label:'—',converted:true,currency:display};if(converted.some(value=>value===null))return {label:entries.map(([code,value])=>money(value,code)).join(' · '),converted:false,currency:display};return {label:money(converted.reduce((sum,value)=>sum+value,0),display),converted:true,currency:display}}function currencySummary(totals){return currencyTotal(totals).label}
@@ -89,6 +89,16 @@ document.getElementById('checkoutForm').onsubmit=async e=>{
  const url='https://wa.me/23058224412?text='+encodeURIComponent(lines.join(String.fromCharCode(10)));
  window.open(url,'_blank','noopener');document.getElementById('checkoutBackdrop').classList.remove('open');cartToast('Booking enquiry prepared. Please send the WhatsApp message to receive your SBM payment link.');
 };
+
+
+/* Synchronise the same cart when another MauTaxi tab changes it. */
+window.addEventListener('storage',event=>{
+ if(event.key!==window.MAUTAXI_CART_STATE.key)return;
+ cart=window.MAUTAXI_CART_STATE.load();
+ const count=document.getElementById('cartCount');if(count)count.textContent=cart.length;
+ const tripCount=document.getElementById('homeTripCount');if(tripCount)tripCount.textContent='('+cart.length+')';
+ renderCart();
+});
 
 /* Initialise once all page data and the shared cart shell are available. */
 if(typeof renderTours==='function')renderTours();
