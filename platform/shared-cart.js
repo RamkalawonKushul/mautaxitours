@@ -53,9 +53,11 @@ function removeTour(id){cart=cart.filter(x=>x.id!==id);saveCart()}
 
 
 
-let modalReturnFocus=null;
-function showModal(id){const backdrop=document.getElementById(id);if(!document.querySelector('.modal-backdrop.open'))modalReturnFocus=document.activeElement;backdrop.classList.add('open');document.body.classList.add('modal-open');if(id==='cartBackdrop')document.getElementById('openCart')?.setAttribute('aria-expanded','true');const close=backdrop.querySelector('.close');if(close)close.focus()}
-function hideModal(id){const backdrop=document.getElementById(id);if(!backdrop.classList.contains('open'))return;backdrop.classList.remove('open');if(!document.querySelector('.modal-backdrop.open'))document.body.classList.remove('modal-open');if(id==='cartBackdrop')document.getElementById('openCart').setAttribute('aria-expanded','false');if(!document.querySelector('.modal-backdrop.open')){const target=id==='cartBackdrop'?modalReturnFocus:document.getElementById('openCart');if(target&&document.contains(target))target.focus();modalReturnFocus=null}}
+let modalReturnFocus=null,cartLockedScrollY=0;
+function lockCartPage(){if(document.body.classList.contains('modal-open'))return;cartLockedScrollY=window.scrollY||window.pageYOffset||0;document.body.dataset.cartScrollY=String(cartLockedScrollY);document.body.classList.add('modal-open');document.body.style.position='fixed';document.body.style.top='-'+cartLockedScrollY+'px';document.body.style.left='0';document.body.style.right='0';document.body.style.width='100%'}
+function unlockCartPage(){if(!document.body.classList.contains('modal-open'))return;const y=Number(document.body.dataset.cartScrollY||cartLockedScrollY||0);document.body.classList.remove('modal-open');document.body.style.removeProperty('position');document.body.style.removeProperty('top');document.body.style.removeProperty('left');document.body.style.removeProperty('right');document.body.style.removeProperty('width');delete document.body.dataset.cartScrollY;window.scrollTo(0,y)}
+function showModal(id){const backdrop=document.getElementById(id);if(!document.querySelector('.modal-backdrop.open'))modalReturnFocus=document.activeElement;if(!document.body.classList.contains('modal-open'))lockCartPage();backdrop.classList.add('open');if(id==='cartBackdrop')document.getElementById('openCart')?.setAttribute('aria-expanded','true');const close=backdrop.querySelector('.close');if(close)close.focus()}
+function hideModal(id){const backdrop=document.getElementById(id);if(!backdrop?.classList.contains('open'))return;backdrop.classList.remove('open');if(id==='cartBackdrop')document.getElementById('openCart')?.setAttribute('aria-expanded','false');if(!document.querySelector('.modal-backdrop.open')){unlockCartPage();const target=id==='cartBackdrop'?modalReturnFocus:document.getElementById('openCart');if(target&&document.contains(target))target.focus();modalReturnFocus=null}}
 document.getElementById('openCart').onclick=()=>showModal('cartBackdrop');
 // Keep the existing cart control outside the header so fixed positioning works reliably.
 document.body.appendChild(document.getElementById('openCart'));
@@ -64,6 +66,41 @@ document.getElementById('continueCart').onclick=()=>hideModal('cartBackdrop');
 document.getElementById('closeCheckout').onclick=()=>hideModal('checkoutBackdrop');
 ['cartBackdrop','checkoutBackdrop'].forEach(id=>{const backdrop=document.getElementById(id);backdrop.addEventListener('click',event=>{if(event.target===backdrop)hideModal(id)})});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){const open=document.querySelector('.modal-backdrop.open');if(open)hideModal(open.id)}});
+
+/* One reliable mobile sheet gesture controller shared by homepage and tour pages. */
+(function(){
+ const backdrop=document.getElementById('cartBackdrop'),modal=backdrop?.querySelector('.tour-cart-modal');
+ if(!backdrop||!modal)return;
+ let active=false,pointerId=null,startY=0,lastY=0,startAt=0;
+ const isMobile=()=>window.matchMedia('(max-width: 600px)').matches;
+ modal.addEventListener('pointerdown',event=>{
+  if(!isMobile()||!backdrop.classList.contains('open'))return;
+  const target=event.target;
+  if(!target.closest('.cart-sheet-grip,.tour-cart-head-main')||target.closest('button,select,input,a'))return;
+  active=true;pointerId=event.pointerId;startY=lastY=event.clientY;startAt=performance.now();
+  modal.classList.add('is-dragging');
+  try{target.setPointerCapture?.(event.pointerId)}catch(_){}
+  event.preventDefault();
+ },{passive:false});
+ document.addEventListener('pointermove',event=>{
+  if(!active||event.pointerId!==pointerId)return;
+  lastY=event.clientY;
+  modal.style.setProperty('transform','translate3d(0,'+Math.max(0,lastY-startY)+'px,0)','important');
+  event.preventDefault();
+ },{passive:false});
+ const finish=event=>{
+  if(!active||(event&&event.pointerId!==pointerId))return;
+  const distance=Math.max(0,lastY-startY),velocity=distance/Math.max(1,performance.now()-startAt);
+  active=false;pointerId=null;modal.classList.remove('is-dragging');
+  if(distance>90||(distance>28&&velocity>.5)){modal.style.removeProperty('transform');modal.style.removeProperty('transition');hideModal('cartBackdrop');return}
+  modal.style.setProperty('transition','transform .24s cubic-bezier(.2,.75,.25,1)','important');
+  modal.style.setProperty('transform','translate3d(0,0,0)','important');
+  window.setTimeout(()=>{modal.style.removeProperty('transform');modal.style.removeProperty('transition')},260);
+ };
+ document.addEventListener('pointerup',finish);
+ document.addEventListener('pointercancel',finish);
+})();
+
 document.getElementById('checkoutBtn').onclick=()=>{if(!cart.length)return;const missingDate=cart.find(item=>!item.date);if(missingDate){const field=document.querySelector('[data-tour-date="'+missingDate.id+'"]');if(field){field.closest('.tour-date-field')?.classList.add('tour-date-missing');field.focus();field.scrollIntoView({behavior:'smooth',block:'center'});}cartToast('Please choose a date for each experience before continuing.');return}const duplicateDates=cart.filter((item,index)=>cart.findIndex(other=>other.date&&other.date===item.date)!==index);if(duplicateDates.length){cartToast('Only one tour can be booked per date. Please choose different dates.');const field=document.querySelector('[data-tour-date="'+duplicateDates[0].id+'"]');field?.focus();return}const tooLarge=cart.some(item=>{const p=itemPassengers(item);return p.adults+p.children+p.babies>22});if(tooLarge){cartToast('A tour has more than 22 passengers. Please contact us for a multiple-vehicle quote.');return}hideModal('cartBackdrop');showModal('checkoutBackdrop');document.getElementById('checkoutDate').value=cart[0]?.date||document.getElementById('searchDate')?.value||'';const paxTotal=cart.reduce((sum,item)=>{const p=itemPassengers(item);return sum+p.adults+p.children+p.babies},0);document.getElementById('checkoutPassengers').value=paxTotal};
 document.getElementById('checkoutForm').onsubmit=async e=>{
  e.preventDefault();if(!cart.length)return;
