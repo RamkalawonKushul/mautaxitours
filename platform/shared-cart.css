@@ -300,3 +300,15 @@ html:has(body.modal-open),body.modal-open{
 body.modal-open{width:100%!important}
 #cartBackdrop.open{touch-action:none}
 #cartBackdrop.open .tour-cart-items{overscroll-behavior:contain!important}
+
+
+/* Shared mobile sheet controls: keep drag gestures isolated from list scrolling. */
+@media(max-width:600px){
+ #cartBackdrop.open{touch-action:pan-y!important}
+ #cartBackdrop .cart-sheet-grip,
+ #cartBackdrop .tour-cart-head-main{touch-action:none!important;user-select:none!important;-webkit-user-select:none!important}
+ #cartBackdrop .cart-sheet-grip{cursor:grab!important}
+ #cartBackdrop .tour-cart-modal.is-dragging{transition:none!important}
+}
+/* The cart module fixes the body at its previous scroll offset while overlays are open. */
+body.modal-open{overflow:hidden!important;overscroll-behavior:none!important}
