@@ -312,3 +312,67 @@ body.modal-open{width:100%!important}
 }
 /* The cart module fixes the body at its previous scroll offset while overlays are open. */
 body.modal-open{overflow:hidden!important;overscroll-behavior:none!important}
+
+
+/* Final shared cart layout: only itinerary rows scroll; summary and actions stay in view. */
+#cartBackdrop{
+ position:fixed!important;inset:0!important;width:100%!important;height:100%!important;
+ overflow:hidden!important;overscroll-behavior:none!important;
+}
+#cartBackdrop .tour-cart-modal{
+ display:flex!important;flex-direction:column!important;
+ box-sizing:border-box!important;overflow:hidden!important;overscroll-behavior:none!important;
+}
+#cartBackdrop .tour-cart-head{
+ position:relative!important;top:auto!important;
+ margin:0!important;padding:0!important;flex:0 0 auto!important;
+}
+#cartBackdrop .tour-cart-intro{display:none!important}
+#cartBackdrop .tour-cart-items{
+ flex:1 1 0!important;min-height:0!important;max-height:none!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+ overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+}
+#cartBackdrop .tour-cart-row-main{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+ gap:10px!important;align-items:start!important;
+}
+#cartBackdrop .tour-cart-row-title{min-width:0!important;overflow-wrap:anywhere!important}
+#cartBackdrop .tour-cart-row-main>b{
+ display:block!important;justify-self:end!important;align-self:start!important;
+ max-width:42vw!important;white-space:nowrap!important;text-align:right!important;
+ font-size:13px!important;line-height:1.35!important;padding-top:2px!important;
+}
+#cartBackdrop .tour-cart-summary{
+ position:relative!important;flex:0 0 auto!important;
+ margin:9px 0 0!important;max-height:none!important;
+}
+#cartBackdrop .tour-cart-actions{
+ position:relative!important;bottom:auto!important;top:auto!important;
+ flex:0 0 auto!important;margin:9px 0 0!important;
+ padding:11px 0 calc(18px + env(safe-area-inset-bottom,0px))!important;
+ border-top:1px solid #e8eef4!important;box-shadow:none!important;
+ background:#fff!important;backdrop-filter:none!important;
+}
+#cartBackdrop .tour-cart-actions>button{
+ height:46px!important;min-height:46px!important;max-height:46px!important;
+ border-radius:11px!important;
+}
+@media(max-width:600px){
+ #cartBackdrop .tour-cart-modal:not(.checkout-mode){
+  height:88dvh!important;min-height:0!important;max-height:88dvh!important;
+  padding:12px 16px 0!important;
+ }
+ #cartBackdrop .tour-cart-head{padding:0!important;margin:0!important}
+ #cartBackdrop .tour-cart-items{padding:0 2px 5px 0!important}
+ #cartBackdrop .tour-cart-row-main>b{font-size:12px!important;max-width:38vw!important}
+ #cartBackdrop .tour-cart-summary{margin-top:7px!important;padding:9px 12px!important}
+ #cartBackdrop .tour-cart-actions{
+  margin-top:8px!important;padding:10px 0 calc(20px + env(safe-area-inset-bottom,0px))!important;
+  gap:8px!important;
+ }
+ #cartBackdrop .tour-cart-actions>button{
+  height:46px!important;min-height:46px!important;max-height:46px!important;
+  font-size:11px!important;padding:0 6px!important;
+ }
+}
